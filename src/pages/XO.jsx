@@ -13,7 +13,7 @@ function Square({ value, onSquareClick, disabled }) {
   );
 }
 
-function Board({ xIsNext, squares, onPlay, user, isGameOver, onReset, points, setPoints, lastWinnerStack, setLastWinnerStack }) {
+function Board({ xIsNext, squares, onPlay, user, isGameOver, onReset, points, setPoints, lastWinnerStreak, setLastWinnerStreak }) {
   function handleClick(i) {
     if (calculateWinner(squares) || squares[i] || !xIsNext) {
       return;
@@ -46,20 +46,20 @@ function Board({ xIsNext, squares, onPlay, user, isGameOver, onReset, points, se
         setPoints({[winner]: points[winner] + 1, [winner === 'X' ? 'O' : 'X']: points[winner === 'X' ? 'O' : 'X']-1
         });
         if(!squares.includes(null)) {
-            setLastWinnerStack([]);
+            setLastWinnerStreak([]);
         }
-        winner && setLastWinnerStack(winner === lastWinnerStack[lastWinnerStack.length - 1] ? [...lastWinnerStack, winner] : [winner]);
+        winner && setLastWinnerStreak(winner === lastWinnerStreak[lastWinnerStreak.length - 1] ? [...lastWinnerStreak, winner] : [winner]);
         
         // console.log('Points:', points);
         
-        // console.log('Last Winner Stack:', lastWinnerStack);
+        // console.log('Last Winner Streak:', lastWinnerStreak);
     }, [winner, squares]);
     useEffect(() => {
-        if (lastWinnerStack.length === 3) {
-           setPoints({...points, [lastWinnerStack[0]]: points[lastWinnerStack[0]] + 1});
-           setLastWinnerStack([]);
+        if (lastWinnerStreak.length === 3) {
+           setPoints({...points, [lastWinnerStreak[0]]: points[lastWinnerStreak[0]] + 1});
+           setLastWinnerStreak([]);
         }
-    }, [lastWinnerStack, user.name]);
+    }, [lastWinnerStreak, user.name]);
 
     return (
         <>
@@ -95,7 +95,7 @@ function Board({ xIsNext, squares, onPlay, user, isGameOver, onReset, points, se
 export default function XO({ user }) {
   const [history, setHistory] = useState([Array(9).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
-  const [lastWinnerStack, setLastWinnerStack] = useState([]);
+  const [lastWinnerStreak, setLastWinnerStreak] = useState([]);
   const [points, setPoints] = useState({ X: 0, O: 0 });
   const xIsNext = currentMove % 2 === 0;
   const currentSquares = history[currentMove];
@@ -113,14 +113,14 @@ export default function XO({ user }) {
     setHistory([Array(9).fill(null)]);
     setCurrentMove(0);
   }
-function checkHighScoreBoard(points, lastWinnerStack){
+function checkHighScoreBoard(points, lastWinnerStreak){
     const highScore = localStorage.getItem('highScore') ? JSON.parse(localStorage.getItem('highScore')) : null;
     // console.log('Current High Score:', highScore);
     if(!highScore && points.X > 0) {
-        localStorage.setItem('highScore', JSON.stringify([{ name: user.name, points: points.X, id: user.id, lastWinnerStack: lastWinnerStack.length }])); 
+        localStorage.setItem('highScore', JSON.stringify([{ name: user.name, points: points.X, id: user.id, lastWinnerStreak: lastWinnerStreak.length }])); 
     }else if (points.X > 0) {
         
-        const updatedHighScore = [...highScore.filter(player => player.id !== user.id), { name: user.name, points: points.X, id: user.id, lastWinnerStack: lastWinnerStack.length }];
+        const updatedHighScore = [...highScore.filter(player => player.id !== user.id), { name: user.name, points: points.X, id: user.id, lastWinnerStreak: lastWinnerStreak.length }];
         localStorage.setItem('highScore', JSON.stringify(updatedHighScore));    
         
     }
@@ -129,8 +129,8 @@ function checkHighScoreBoard(points, lastWinnerStack){
     
   }
    useEffect(() => {
-    checkHighScoreBoard(points,lastWinnerStack);
-  }, [points, lastWinnerStack]);
+    checkHighScoreBoard(points,lastWinnerStreak);
+  }, [points, lastWinnerStreak]);
   useEffect(() => {
     if (xIsNext || calculateWinner(currentSquares) || !currentSquares.includes(null)) {
       return;
@@ -162,8 +162,8 @@ function checkHighScoreBoard(points, lastWinnerStack){
             onReset={handleReset}
             points={points}
             setPoints={setPoints}
-            setLastWinnerStack={setLastWinnerStack}
-            lastWinnerStack={lastWinnerStack}
+            setLastWinnerStreak={setLastWinnerStreak}
+            lastWinnerStreak={lastWinnerStreak}
         />
       </div>
       <button style={{ marginTop: '15px', padding: '8px 16px', fontSize: '16px', cursor: 'pointer' }} onClick={ () => window.location.href = '/leaderboard'}>View Leaderboard</button>
